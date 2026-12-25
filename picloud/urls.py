@@ -19,6 +19,5 @@ urlpatterns = [
     path('memes/', include('memes.urls', namespace='memes')),
     path('posts/', include('posts.urls', namespace='posts')),
     path('students/', include('students.urls', namespace='students')),
-    path('chats/', include('chats.urls', namespace='chats')),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

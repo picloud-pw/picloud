@@ -25,8 +25,6 @@ urlpatterns = [
     path('posts/<int:post_id>/edit', index.post_edit_page,  name="post_edit_page"),
     path('drafts/', index.new_post_page, name="new_post"),
 
-    path('chats/', index.chats_page, name="chats"),
-
     path('departments/', index.departments_page_redirect, name="departments"),
     path('deps/', index.root_departments_page, name="root_departments_page"),
     path('deps/<int:dep_id>/', index.departments_page, name="departments_page"),
