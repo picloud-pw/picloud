@@ -104,7 +104,3 @@ def students_page(request, stud_id):
     userinfo = StudentInfo.objects.filter(id=stud_id).first()
     return redirect("profile", username=userinfo.user.username, permanent=True)
 
-
-@login_required(login_url='/signin/')
-def memes_page(request):
-    return render(request, 'memes.html')

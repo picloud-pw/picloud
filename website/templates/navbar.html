@@ -27,11 +27,6 @@
     </a>
 
 
-    <a class="item" href="{% url 'memes' %}">
-        <i class="smile icon"></i> Memes
-    </a>
-
-
     {% if request.user.is_authenticated %}
         <div class="bottom-menu">
             {% if user.userinfo.can_moderate or user.is_superuser or user.is_staff %}

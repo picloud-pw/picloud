@@ -16,7 +16,6 @@ urlpatterns = [
 
     path('admin/', admin.site.urls, name='admin'),
     path('hierarchy/', include('hierarchy.urls', namespace='hierarchy')),
-    path('memes/', include('memes.urls', namespace='memes')),
     path('posts/', include('posts.urls', namespace='posts')),
     path('students/', include('students.urls', namespace='students')),
 

@@ -37,7 +37,6 @@ urlpatterns = [
     path('studs/<int:stud_id>/', index.students_page, name="students_page"),
 
     path('moderation/', index.moderation_page, name="moderation"),
-    path('memes/', index.memes_page, name="memes"),
 
     path('profile/<str:username>/', index.profile_page, name="profile"),
     path('settings/', index.settings_page, name="settings"),
