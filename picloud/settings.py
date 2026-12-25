@@ -65,10 +65,8 @@ INSTALLED_APPS = [
     'social_django',
 
     'website',
-    'chats',
     'hierarchy',
     'posts',
-    'memes',
     'students',
 ]
 
