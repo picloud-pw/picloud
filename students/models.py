@@ -1,7 +1,11 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models import Sum, Value
+from django.db.models.functions import Coalesce
 
 from hierarchy.models import Department
+
+DEFAULT_STORAGE_SIZE = 1024 * 1024 * 100  # 100 Mb
 
 
 class StudentStatus(models.Model):
@@ -41,6 +45,13 @@ class StudentInfo(models.Model):
 
     def get_avatar_url(self):
         return self.avatar_url if self.avatar_url is not None else self.get_default_avatar_url()
+
+    def storage_info(self):
+        from posts.models import UserFile
+        total_used = UserFile.objects.filter(user=self.user).aggregate(
+            total=Coalesce(Sum('size'), Value(0))
+        )['total']
+        return total_used, DEFAULT_STORAGE_SIZE
 
     def calculate_karma(self):
         from posts.models import Post, Comment

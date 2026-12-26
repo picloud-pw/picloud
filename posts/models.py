@@ -4,11 +4,67 @@ import bleach
 import markdown
 from django.contrib.auth.models import User
 from django.db import models
-from django.db.models import Q
 from django.utils import timezone
+from django.core.files.storage import default_storage
+from django.db import transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 
 from hierarchy.models import Subject
 from students.models import StudentInfo
+
+from picloud.settings import MEDIA_URL, MEDIA_ROOT
+
+
+class UserFile(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE)
+    storage_path = models.CharField(max_length=1024, unique=True, null=False, blank=False)
+    filename = models.CharField(max_length=255)
+    size = models.BigIntegerField()
+    content_type = models.CharField(max_length=128)
+
+    class Meta:
+        verbose_name = 'User File'
+        verbose_name_plural = 'User Files'
+
+    @staticmethod
+    def delete_files_by_paths(user, paths):
+        result = UserFile.objects.filter(user=user, storage_path__in=paths)
+        result.delete()
+
+    def __str__(self):
+        return f"{self.storage_path}"
+
+    def as_dict(self):
+        return {
+            'id': self.id,
+            'storage_path': self.storage_path,
+            'filename': self.filename,
+            'size': self.size,
+            'content_type': self.content_type,
+        }
+
+
+@receiver(post_delete, sender=UserFile)
+def delete_file_from_storage_on_userfile_delete(sender, instance: UserFile, **kwargs):
+    file_storage_path = instance.storage_path
+    if not file_storage_path:
+        return
+
+    media_url = (MEDIA_URL or '/').rstrip('/')
+    norm_path = file_storage_path[len(media_url):] if file_storage_path.startswith(media_url) else file_storage_path
+    abs_path = (MEDIA_ROOT or '/').rstrip('/') + norm_path
+
+    def _delete():
+        try:
+            if default_storage.exists(abs_path):
+                default_storage.delete(abs_path)
+        except Exception as e:
+            print(f'DELETE FILE EXCEPTION - {file_storage_path} -> {abs_path}. ({e})')
+
+    # delete the file from storage only after the success transaction in db
+    transaction.on_commit(_delete)
 
 
 class PostType(models.Model):
