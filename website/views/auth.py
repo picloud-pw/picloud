@@ -36,8 +36,6 @@ def update_avatar(backend, strategy, details, response, user=None, * args, ** kw
         url = response['picture']
     # if backend.name == 'instagram':
     #     url = response['profile_pic_url']
-    if backend.name == 'vk-oauth2':
-        url = response['photo']
     if backend.name == 'github':
         url = response['avatar_url']
     if url and user_info.avatar_url is None:
