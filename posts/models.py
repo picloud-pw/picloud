@@ -46,9 +46,9 @@ class Post(models.Model):
     link = models.URLField(max_length=512, null=True, blank=True)
     file = models.FileField(upload_to='resources/posts/%Y/%m/%d/', null=True, blank=True)
 
-    ALLOWED_HTML_TAGS = allowed_html_tags = bleach.ALLOWED_TAGS + [
-        u'h1', u'h2', u'h3', u'h4', u'p', u'a', u'li', u'ul', u'ol', u'pre', u'code', u'hr', u'br', u'strong',
-    ]
+    ALLOWED_HTML_TAGS = allowed_html_tags = set(bleach.ALLOWED_TAGS) | {
+        'h1', 'h2', 'h3', 'h4', 'p', 'a', 'li', 'ul', 'ol', 'pre', 'code', 'hr', 'br', 'strong',
+    }
 
     def __str__(self):
         return f"{'[DRAFT]' if self.is_draft else ''} " \

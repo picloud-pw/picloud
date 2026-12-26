@@ -1,10 +1,8 @@
 #!/bin/sh
 set -e
 
-if [ -z "$(ls static)" ]; then
-  echo "*** Collecting static"
-  ./manage.py collectstatic --noinput
-fi
+echo "*** Collecting static"
+./manage.py collectstatic --noinput
 
 # There will be an attempt of DB migration during each start of a container.
 echo "*** Running migration"

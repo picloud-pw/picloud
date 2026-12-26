@@ -91,6 +91,7 @@ TEMPLATES = [
 MIDDLEWARE = [
     'django.middleware.gzip.GZipMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -104,7 +105,6 @@ MIDDLEWARE = [
 AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
     'social_core.backends.google.GoogleOAuth2',
-    'social_core.backends.vk.VKOAuth2',
     'social_core.backends.github.GithubOAuth2',
 )
 
@@ -125,7 +125,7 @@ SOCIAL_AUTH_REDIRECT_IS_HTTPS = get_config("SOCIAL_AUTH_REDIRECT_IS_HTTPS")
 
 SOCIAL_AUTH_URL_NAMESPACE = 'social'
 
-LOGIN_URL = '/auth/login/google-oauth2/'
+LOGIN_URL = '/login/google-oauth2/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
@@ -188,10 +188,6 @@ EMAIL_HOST = get_config('EMAIL_HOST')
 EMAIL_HOST_USER = get_config('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = get_config('EMAIL_HOST_PASSWORD')
 EMAIL_PORT = get_config('EMAIL_PORT')
-
-VK_GLOBAL_TOKEN = get_config('VK_GLOBAL_TOKEN')
-VK_GROUP_TOKEN = get_config('VK_GROUP_TOKEN')
-VK_API_VERSION = '5.131'
 
 # FIXME XXX HACK: Подвергает сайт риску XSS, хотя и позволяет аутентифицироваться через REST
 SESSION_COOKIE_HTTPONLY = False
