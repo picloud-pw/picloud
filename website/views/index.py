@@ -1,10 +1,11 @@
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
+from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
 from posts.models import Post
 from posts.services.editorjs_parser import EditorJSParser
 from students.models import StudentInfo
+from website.services.tools import ToolsService
 
 
 def index(request):
@@ -28,6 +29,17 @@ def privacy_policy(request):
 
 def cloud_page(request):
     return render(request, 'cloud.html')
+
+
+def tools_index(request):
+    return render(request, 'tools/index.html', {'tools': ToolsService.get_tools()})
+
+
+def tool_page(request, tool_slug):
+    tool = ToolsService.get_tool(tool_slug)
+    if tool is None:
+        raise Http404('Tool not found')
+    return render(request, 'tools/tool_page.html', {'tool': tool})
 
 
 def post_page_redirect(request):

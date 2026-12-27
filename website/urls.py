@@ -10,6 +10,8 @@ urlpatterns = [
     path('robots.txt', index.robots, name='robots'),
     path('about/', index.about, name='about'),
     path('legal/privacy-policy/', index.privacy_policy, name='privacy_policy'),
+    path('tools/', index.tools_index, name='tools'),
+    path('tools/<slug:tool_slug>/', index.tool_page, name='tool_page'),
 
     path('favicon.ico/', RedirectView.as_view(url='/static/website/img/favicon.png', permanent=True)),
     path('favicon.png/', RedirectView.as_view(url='/static/website/img/favicon.png', permanent=True)),

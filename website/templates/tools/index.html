@@ -1,0 +1,34 @@
+{% extends 'main_template.html' %}
+{% load static %}
+
+{% block title %}Online Text Tools | PiCloud{% endblock %}
+
+{% block head %}
+    <meta name="description" content="Free browser-based tools to analyze, compare, clean, and convert text, preview Markdown, format JSON, and generate random content. Your text stays on your device.">
+    <link rel="stylesheet" href="{% static 'tools/css/tools.css' %}">
+{% endblock %}
+
+{% block content %}
+    <main class="tools-page tools-index">
+        <header class="tools-heading">
+            <p class="tools-eyebrow">Free browser tools</p>
+            <h1>Tools</h1>
+            <p>Simple, private tools for working with text. Choose a tool to get started — everything runs locally in your browser.</p>
+        </header>
+
+        <section class="tools-grid" aria-label="Available tools">
+            {% for tool in tools %}
+                <a class="tool-card" href="{% url 'tool_page' tool_slug=tool.slug %}">
+                    <span class="tool-card-icon"><i class="{{ tool.icon }} icon" aria-hidden="true"></i></span>
+                    <span class="tool-card-copy">
+                        <strong>{{ tool.name }}</strong>
+                        <span>{{ tool.description }}</span>
+                    </span>
+                    <i class="arrow right icon tool-card-arrow" aria-hidden="true"></i>
+                </a>
+            {% endfor %}
+        </section>
+        <p class="tools-privacy"><i class="lock icon" aria-hidden="true"></i> Text is processed on your device and is not sent to our servers.</p>
+        <p class="tools-disclaimer">Use results at your own discretion. PiCloud is not responsible for text entered or results produced by these tools.</p>
+    </main>
+{% endblock %}

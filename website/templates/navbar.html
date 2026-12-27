@@ -26,6 +26,10 @@
         <i class="users icon"></i> Students
     </a>
 
+    <a class="item" href="{% url 'tools' %}">
+        <i class="wrench icon"></i> Tools
+    </a>
+
 
     {% if request.user.is_authenticated %}
         <div class="bottom-menu">
@@ -58,13 +62,17 @@
 </div>
 
 
-<div class="ui labeled icon borderless fluid three item menu mobile navbar">
+<div class="ui labeled icon borderless fluid four item menu mobile navbar">
 
     <a class="item" href="{% url 'cloud' %}">
         <i class="cloud icon"></i> Cloud
     </a>
     <a class="item" href="{% url 'departments' %}">
         <i class="university icon"></i> Universities
+    </a>
+
+    <a class="item" href="{% url 'tools' %}">
+        <i class="wrench icon"></i> Tools
     </a>
 
     {% if request.user.is_authenticated %}

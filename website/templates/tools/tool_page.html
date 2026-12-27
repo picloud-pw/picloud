@@ -1,0 +1,315 @@
+{% extends 'main_template.html' %}
+{% load static %}
+
+{% block title %}{{ tool.name }} | Free Online Tool | PiCloud{% endblock %}
+
+{% block head %}
+    <meta name="description" content="{{ tool.description }} Runs privately in your browser — your text is never uploaded.">
+    <link rel="stylesheet" href="{% static 'tools/css/tools.css' %}">
+{% endblock %}
+
+{% block content %}
+    <main class="tools-page">
+        <a class="tools-back" href="{% url 'tools' %}"><i class="arrow left icon" aria-hidden="true"></i> All tools</a>
+        <header class="tools-heading tool-detail-heading">
+            <p class="tools-eyebrow">Free browser tool</p>
+            <h1>{{ tool.name }}</h1>
+            <p>{{ tool.intro }}</p>
+        </header>
+
+        <section id="tool-workspace" class="tool-workspace" data-tool="{{ tool.slug }}" aria-label="{{ tool.name }}">
+            {% if tool.slug == 'text-analyzer' %}
+                <div class="tool-panel">
+                    <div class="tool-panel-heading">
+                        <label for="analyzer-text">Your text</label>
+                        <span>Paste text or choose a .txt, .md, .csv, or other text file</span>
+                    </div>
+                    <div class="tool-drop-zone" data-drop-zone data-target="analyzer-text">
+                        <textarea id="analyzer-text" class="tool-textarea" placeholder="Type or paste your text here…" aria-label="Text to analyze"></textarea>
+                        <p class="drop-hint"><i class="upload icon" aria-hidden="true"></i> Drop a text file here</p>
+                    </div>
+                    <input class="tool-file-input" type="file" id="analyzer-file" accept=".txt,.md,.csv,.log,.json,.html,.xml,.yaml,.yml,text/*" data-file-input="analyzer-text" aria-label="Choose a text file">
+                    <div class="tool-actions">
+                        <button class="ui primary button" type="button" data-file-button="analyzer-file"><i class="upload icon" aria-hidden="true"></i> Open text file</button>
+                        <button class="ui button" type="button" data-clear="analyzer-text"><i class="eraser icon" aria-hidden="true"></i> Clear</button>
+                    </div>
+                </div>
+                <section class="tool-panel stats-panel" aria-labelledby="analysis-heading">
+                    <div class="tool-panel-heading"><h2 id="analysis-heading">Text statistics</h2><span>Updates as you type</span></div>
+                    <div id="analysis-stats" class="stats-grid" aria-live="polite"></div>
+                </section>
+            {% elif tool.slug == 'text-comparator' %}
+                <div class="compare-grid">
+                    {% for side in '12' %}
+                        <section class="tool-panel compare-column" data-compare-column="{{ forloop.counter }}">
+                            <div class="tool-panel-heading">
+                                <div class="tool-field-heading">
+                                    <label for="compare-text-{{ forloop.counter }}">Text {{ forloop.counter }}</label>
+                                    <button class="ui button statistics-button" type="button" data-statistics-target="compare-text-{{ forloop.counter }}" data-statistics-label="Text {{ forloop.counter }} statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                                </div>
+                                <span>Paste or drop a text file</span>
+                            </div>
+                            <div class="tool-drop-zone" data-drop-zone data-target="compare-text-{{ forloop.counter }}">
+                                <textarea id="compare-text-{{ forloop.counter }}" class="tool-textarea compare-textarea" placeholder="Enter text {{ forloop.counter }}…" aria-label="Text {{ forloop.counter }} to compare"></textarea>
+                                <p class="drop-hint"><i class="upload icon" aria-hidden="true"></i> Drop a text file here</p>
+                            </div>
+                            <input class="tool-file-input" type="file" id="compare-file-{{ forloop.counter }}" accept=".txt,.md,.csv,.log,.json,.html,.xml,.yaml,.yml,text/*" data-file-input="compare-text-{{ forloop.counter }}" aria-label="Choose text {{ forloop.counter }} file">
+                            <div class="tool-actions">
+                                <button class="ui primary button" type="button" data-file-button="compare-file-{{ forloop.counter }}"><i class="upload icon" aria-hidden="true"></i> Open file</button>
+                                <button class="ui button" type="button" data-clear="compare-text-{{ forloop.counter }}"><i class="eraser icon" aria-hidden="true"></i> Clear</button>
+                            </div>
+                        </section>
+                    {% endfor %}
+                </div>
+                <section class="tool-panel diff-panel" aria-labelledby="diff-heading">
+                    <div class="tool-panel-heading"><h2 id="diff-heading">Highlighted differences</h2><span id="compare-summary" aria-live="polite">Enter text in both fields to compare.</span></div>
+                    <div class="diff-grid">
+                        <pre class="diff-output" id="diff-output-1" aria-label="Differences in text 1"></pre>
+                        <pre class="diff-output" id="diff-output-2" aria-label="Differences in text 2"></pre>
+                    </div>
+                    <p class="diff-legend"><span class="diff-removed">Removed from text 1</span><span class="diff-added">Added in text 2</span></p>
+                </section>
+            {% elif tool.slug == 'text-cleaner' %}
+                <section class="tool-panel">
+                    <div class="cleaner-options">
+                        <label for="cleaner-mode">Transformation</label>
+                        <div class="custom-select" data-custom-select>
+                            <button id="cleaner-mode" class="custom-select-trigger" type="button" data-value="extra-spaces" aria-label="Transformation" aria-haspopup="listbox" aria-expanded="false" aria-controls="cleaner-mode-options"><span>Remove Extra Spaces</span><i class="chevron down icon" aria-hidden="true"></i></button>
+                            <div id="cleaner-mode-options" class="custom-select-menu" role="listbox" aria-label="Transformation" hidden>
+                                <button class="custom-select-option" type="button" role="option" data-value="extra-spaces" aria-selected="true">Remove Extra Spaces</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="duplicate-lines" aria-selected="false">Remove Duplicate Lines</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="emojis" aria-selected="false">Remove Emojis</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="trim-lines" aria-selected="false">Trim Each Line</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-columns">
+                        <div class="tool-field">
+                            <div class="tool-field-heading">
+                                <label for="cleaner-input">Input text</label>
+                                <button class="ui button statistics-button" type="button" data-statistics-target="cleaner-input" data-statistics-label="Input text statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                            </div>
+                            <div class="tool-drop-zone" data-drop-zone data-target="cleaner-input">
+                                <textarea id="cleaner-input" class="tool-textarea" placeholder="Type or paste your text here…" aria-label="Text to clean"></textarea>
+                                <p class="drop-hint"><i class="upload icon" aria-hidden="true"></i> Drop a text file here</p>
+                            </div>
+                            <input class="tool-file-input" type="file" id="cleaner-file" accept=".txt,.md,.csv,.log,.json,.html,.xml,.yaml,.yml,text/*" data-file-input="cleaner-input" aria-label="Choose a text file">
+                            <div class="tool-actions">
+                                <button class="ui primary button" type="button" data-file-button="cleaner-file"><i class="upload icon" aria-hidden="true"></i> Open text file</button>
+                                <button class="ui button" type="button" data-clear="cleaner-input"><i class="eraser icon" aria-hidden="true"></i> Clear</button>
+                            </div>
+                        </div>
+                        <div class="tool-field">
+                            <div class="tool-field-heading">
+                                <label for="cleaner-output">Cleaned text <span class="readonly-label">Live preview</span></label>
+                                <button class="ui button statistics-button" type="button" data-statistics-target="cleaner-output" data-statistics-label="Cleaned text statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                            </div>
+                            <textarea id="cleaner-output" class="tool-textarea" placeholder="Your cleaned text will appear here…" readonly aria-label="Cleaned text preview"></textarea>
+                        </div>
+                    </div>
+                </section>
+            {% elif tool.slug == 'random-generator' %}
+                <section class="tool-panel random-panel">
+                    <div class="tool-field">
+                        <label for="random-type">Generator</label>
+                        <div class="custom-select" data-custom-select>
+                            <button id="random-type" class="custom-select-trigger" type="button" data-value="string" aria-label="Generator" aria-haspopup="listbox" aria-expanded="false" aria-controls="random-type-options"><span>Random String Generator</span><i class="chevron down icon" aria-hidden="true"></i></button>
+                            <div id="random-type-options" class="custom-select-menu" role="listbox" aria-label="Generator" hidden>
+                                <button class="custom-select-option" type="button" role="option" data-value="string" aria-selected="true">Random String Generator</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="word" aria-selected="false">Random Word Generator</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="number" aria-selected="false">Random Number Generator</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="filler" aria-selected="false">Filler Text Generator</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="random-controls" class="random-controls"></div>
+                    <div class="tool-field">
+                        <div class="tool-field-heading">
+                            <label for="random-output">Generated result</label>
+                            <button class="ui button statistics-button" type="button" data-statistics-target="random-output" data-statistics-label="Generated text statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                        </div>
+                        <textarea id="random-output" class="tool-textarea random-output" placeholder="Your result will appear here…" readonly aria-label="Generated result"></textarea>
+                    </div>
+                    <div class="tool-actions">
+                        <button class="ui primary button" type="button" id="generate-button"><i class="refresh icon" aria-hidden="true"></i> Generate</button>
+                        <button class="ui button" type="button" id="copy-random-button"><i class="copy icon" aria-hidden="true"></i> Copy</button>
+                        <span class="tool-feedback" id="random-feedback" aria-live="polite"></span>
+                    </div>
+                </section>
+            {% elif tool.slug == 'case-converters' %}
+                <section class="tool-panel">
+                    <div class="cleaner-options">
+                        <label for="case-mode">Convert to</label>
+                        <div class="custom-select" data-custom-select>
+                            <button id="case-mode" class="custom-select-trigger" type="button" data-value="title" aria-label="Convert to" aria-haspopup="listbox" aria-expanded="false" aria-controls="case-mode-options"><span>Title Case</span><i class="chevron down icon" aria-hidden="true"></i></button>
+                            <div id="case-mode-options" class="custom-select-menu" role="listbox" aria-label="Convert to" hidden>
+                                <button class="custom-select-option" type="button" role="option" data-value="title" aria-selected="true">Title Case</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="sentence" aria-selected="false">Sentence Case</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="snake" aria-selected="false">Snake Case</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="camel" aria-selected="false">Camel Case</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="pascal" aria-selected="false">Pascal Case</button>
+                                <button class="custom-select-option" type="button" role="option" data-value="kebab" aria-selected="false">Kebab Case</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-columns">
+                        <div class="tool-field">
+                            <div class="tool-field-heading">
+                                <label for="case-input">Input text</label>
+                                <button class="ui button statistics-button" type="button" data-statistics-target="case-input" data-statistics-label="Input text statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                            </div>
+                            <div class="tool-drop-zone" data-drop-zone data-target="case-input">
+                                <textarea id="case-input" class="tool-textarea" placeholder="Type or paste your text here…" aria-label="Text to convert"></textarea>
+                                <p class="drop-hint"><i class="upload icon" aria-hidden="true"></i> Drop a text file here</p>
+                            </div>
+                            <input class="tool-file-input" type="file" id="case-file" accept=".txt,.md,.csv,.log,.json,.html,.xml,.yaml,.yml,text/*" data-file-input="case-input" aria-label="Choose a text file">
+                            <div class="tool-actions">
+                                <button class="ui primary button" type="button" data-file-button="case-file"><i class="upload icon" aria-hidden="true"></i> Open text file</button>
+                                <button class="ui button" type="button" data-clear="case-input"><i class="eraser icon" aria-hidden="true"></i> Clear</button>
+                            </div>
+                        </div>
+                        <div class="tool-field">
+                            <div class="tool-field-heading">
+                                <label for="case-output">Converted text <span class="readonly-label">Live preview</span></label>
+                                <button class="ui button statistics-button" type="button" data-statistics-target="case-output" data-statistics-label="Converted text statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                            </div>
+                            <textarea id="case-output" class="tool-textarea" placeholder="Your converted text will appear here…" readonly aria-label="Converted text preview"></textarea>
+                        </div>
+                    </div>
+                </section>
+            {% elif tool.slug == 'markdown-previewer' %}
+                <section class="tool-panel markdown-panel">
+                    <div class="markdown-grid">
+                        <div class="tool-field">
+                            <div class="tool-field-heading">
+                                <label for="markdown-input">Markdown input</label>
+                                <button class="ui button statistics-button" type="button" data-statistics-target="markdown-input" data-statistics-label="Markdown input statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                            </div>
+                            <div class="tool-drop-zone" data-drop-zone data-target="markdown-input">
+                                <textarea id="markdown-input" class="tool-textarea" placeholder="# A heading&#10;&#10;Write **bold** or *italic* text…" aria-label="Markdown input"></textarea>
+                                <p class="drop-hint"><i class="upload icon" aria-hidden="true"></i> Drop a Markdown or text file here</p>
+                            </div>
+                            <input class="tool-file-input" type="file" id="markdown-file" accept=".md,.markdown,.txt,text/markdown,text/plain" data-file-input="markdown-input" aria-label="Choose a Markdown file">
+                            <div class="tool-actions">
+                                <button class="ui primary button" type="button" data-file-button="markdown-file"><i class="upload icon" aria-hidden="true"></i> Open file</button>
+                                <button class="ui button" type="button" data-clear="markdown-input"><i class="eraser icon" aria-hidden="true"></i> Clear</button>
+                                <button class="ui button" type="button" id="markdown-sample-button"><i class="file text icon" aria-hidden="true"></i> Load example</button>
+                            </div>
+                        </div>
+                        <div class="tool-field">
+                            <div class="tool-field-heading"><h2>Live preview</h2></div>
+                            <article id="markdown-preview" class="markdown-preview" aria-live="polite"><p class="markdown-placeholder">Your formatted preview will appear here.</p></article>
+                        </div>
+                    </div>
+                </section>
+            {% elif tool.slug == 'json-formatter' or tool.slug == 'url-encoder-decoder' or tool.slug == 'base64-converter' or tool.slug == 'html-entity-converter' or tool.slug == 'uuid-generator' or tool.slug == 'hash-generator' %}
+                <section class="tool-panel utility-panel">
+                    {% if tool.slug == 'uuid-generator' %}
+                        <label class="random-control" for="uuid-count">Number of UUIDs (1–100)
+                            <input id="uuid-count" type="number" min="1" max="100" value="5" inputmode="numeric">
+                        </label>
+                    {% elif tool.slug == 'hash-generator' %}
+                        <div class="utility-options">
+                            <label for="hash-algorithm">Hash algorithm</label>
+                            <div class="custom-select" data-custom-select>
+                                <button id="hash-algorithm" class="custom-select-trigger" type="button" data-value="SHA-256" aria-label="Hash algorithm" aria-haspopup="listbox" aria-expanded="false" aria-controls="hash-algorithm-options"><span>SHA-256</span><i class="chevron down icon" aria-hidden="true"></i></button>
+                                <div id="hash-algorithm-options" class="custom-select-menu" role="listbox" aria-label="Hash algorithm" hidden>
+                                    <button class="custom-select-option" type="button" role="option" data-value="SHA-256" aria-selected="true">SHA-256</button>
+                                    <button class="custom-select-option" type="button" role="option" data-value="SHA-384" aria-selected="false">SHA-384</button>
+                                    <button class="custom-select-option" type="button" role="option" data-value="SHA-512" aria-selected="false">SHA-512</button>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="utility-options">
+                            <label for="utility-action">Operation</label>
+                            <div class="custom-select" data-custom-select>
+                                <button id="utility-action" class="custom-select-trigger" type="button" data-value="{% if tool.slug == 'json-formatter' %}pretty{% elif tool.slug == 'url-encoder-decoder' %}encode{% elif tool.slug == 'base64-converter' %}encode{% else %}encode{% endif %}" aria-label="Operation" aria-haspopup="listbox" aria-expanded="false" aria-controls="utility-action-options"><span>{% if tool.slug == 'json-formatter' %}Format with indentation{% elif tool.slug == 'url-encoder-decoder' %}Encode URL component{% elif tool.slug == 'base64-converter' %}Encode to Base64{% else %}Encode HTML entities{% endif %}</span><i class="chevron down icon" aria-hidden="true"></i></button>
+                                <div id="utility-action-options" class="custom-select-menu" role="listbox" aria-label="Operation" hidden>
+                                    {% if tool.slug == 'json-formatter' %}
+                                        <button class="custom-select-option" type="button" role="option" data-value="pretty" aria-selected="true">Format with indentation</button>
+                                        <button class="custom-select-option" type="button" role="option" data-value="minify" aria-selected="false">Minify JSON</button>
+                                        <button class="custom-select-option" type="button" role="option" data-value="sort" aria-selected="false">Sort object keys</button>
+                                    {% elif tool.slug == 'url-encoder-decoder' %}
+                                        <button class="custom-select-option" type="button" role="option" data-value="encode" aria-selected="true">Encode URL component</button>
+                                        <button class="custom-select-option" type="button" role="option" data-value="decode" aria-selected="false">Decode URL component</button>
+                                    {% elif tool.slug == 'base64-converter' %}
+                                        <button class="custom-select-option" type="button" role="option" data-value="encode" aria-selected="true">Encode to Base64</button>
+                                        <button class="custom-select-option" type="button" role="option" data-value="decode" aria-selected="false">Decode from Base64</button>
+                                    {% else %}
+                                        <button class="custom-select-option" type="button" role="option" data-value="encode" aria-selected="true">Encode HTML entities</button>
+                                        <button class="custom-select-option" type="button" role="option" data-value="decode" aria-selected="false">Decode HTML entities</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if tool.slug == 'uuid-generator' %}
+                        <div class="tool-field">
+                            <div class="tool-field-heading">
+                                <label for="utility-output">Generated UUIDs</label>
+                                <button class="ui button statistics-button" type="button" data-statistics-target="utility-output" data-statistics-label="Generated UUID statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                            </div>
+                            <textarea id="utility-output" class="tool-textarea utility-output" placeholder="Your UUIDs will appear here…" readonly aria-label="Generated UUIDs"></textarea>
+                        </div>
+                    {% else %}
+                        <div class="tool-columns">
+                            <div class="tool-field">
+                                <div class="tool-field-heading">
+                                    <label for="utility-input">{% if tool.slug == 'hash-generator' %}Text to hash{% else %}Input text{% endif %}</label>
+                                    <button class="ui button statistics-button" type="button" data-statistics-target="utility-input" data-statistics-label="Input text statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                                </div>
+                                <div class="tool-drop-zone" data-drop-zone data-target="utility-input">
+                                    <textarea id="utility-input" class="tool-textarea" placeholder="Type or paste your text here…" aria-label="Input text"></textarea>
+                                    <p class="drop-hint"><i class="upload icon" aria-hidden="true"></i> Drop a text file here</p>
+                                </div>
+                                <input class="tool-file-input" type="file" id="utility-file" accept=".txt,.md,.csv,.log,.json,.html,.xml,.yaml,.yml,text/*" data-file-input="utility-input" aria-label="Choose a text file">
+                                <div class="tool-actions">
+                                    <button class="ui primary button" type="button" data-file-button="utility-file"><i class="upload icon" aria-hidden="true"></i> Open text file</button>
+                                    <button class="ui button" type="button" data-clear="utility-input"><i class="eraser icon" aria-hidden="true"></i> Clear</button>
+                                </div>
+                            </div>
+                            <div class="tool-field">
+                                <div class="tool-field-heading">
+                                    <label for="utility-output">{% if tool.slug == 'hash-generator' %}Hash result{% else %}Result{% endif %}</label>
+                                    <button class="ui button statistics-button" type="button" data-statistics-target="utility-output" data-statistics-label="Result statistics"><i class="chart bar icon" aria-hidden="true"></i> Statistics</button>
+                                </div>
+                                <textarea id="utility-output" class="tool-textarea utility-output" placeholder="Your result will appear here…" readonly aria-label="Result"></textarea>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="tool-actions">
+                        {% if tool.slug == 'uuid-generator' %}
+                            <button class="ui primary button" type="button" id="utility-generate-button"><i class="refresh icon" aria-hidden="true"></i> Generate UUIDs</button>
+                        {% elif tool.slug == 'hash-generator' %}
+                            <button class="ui primary button" type="button" id="utility-hash-button"><i class="lock icon" aria-hidden="true"></i> Generate hash</button>
+                        {% else %}
+                            <button class="ui primary button" type="button" id="utility-transform-button"><i class="exchange icon" aria-hidden="true"></i> Transform</button>
+                        {% endif %}
+                        <button class="ui button" type="button" id="utility-copy-button"><i class="copy icon" aria-hidden="true"></i> Copy result</button>
+                        <span class="tool-feedback" id="utility-feedback" aria-live="polite"></span>
+                    </div>
+                </section>
+            {% endif %}
+        </section>
+        <div id="statistics-modal" class="tool-modal" role="presentation" aria-hidden="true" hidden>
+            <section class="tool-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="statistics-modal-title" tabindex="-1">
+                <header class="tool-modal-header">
+                    <div>
+                        <p class="tools-eyebrow">Text insights</p>
+                        <h2 id="statistics-modal-title">Text statistics</h2>
+                    </div>
+                    <button class="tool-modal-close" type="button" data-close-statistics aria-label="Close statistics"><i class="close icon" aria-hidden="true"></i></button>
+                </header>
+                <div id="statistics-modal-content" class="stats-grid" aria-live="polite"></div>
+            </section>
+        </div>
+        <p class="tools-privacy"><i class="lock icon" aria-hidden="true"></i> Everything runs in your browser. Your text is not uploaded or stored.</p>
+        <p class="tools-disclaimer">Use results at your own discretion. PiCloud is not responsible for text entered or results produced by these tools.</p>
+    </main>
+{% endblock %}
+
+{% block js %}
+    <script defer src="{% static 'tools/js/tools.js' %}"></script>
+{% endblock %}
