@@ -1,0 +1,45 @@
+<article class="post">
+    <div class="post-container" id="post-{{ post.id }}">
+        <header>
+            <h3>
+                <a href="/posts/{{ post.id }}/" style="cursor: pointer;">{{ post.title }}</a>
+                {% if post.parent_post %}<i class="ui archive icon" title="There is parent post"></i>{% endif %}
+            </h3>
+            {% if post.type or post.subject %}
+                <p class="subject">
+                    {% if post.type %}<span class="type">{{ post.type.title }}</span>{% endif %}
+                    {% if post.type and post.subject %}|{% endif %}
+                    {% if post.subject %}
+                        <a class="subject" href="/subs/{{ post.subject.id }}/" title="{{ post.subject.name }}">
+                            {{ post.subject.name }}
+                            <sup>{% if post.subject.semester > 0 %}{{ post.subject.semester }}{% endif %}</sup>
+                        </a>
+                    {% endif %}
+                </p>
+            {% endif %}
+        </header>
+        <hr>
+        <div class="text">{{ post_body_html|safe }}</div>
+        <hr>
+        <footer>
+            {% if post.author %}
+                <a class="post-author" title="Author" href="/profile/{{ post.author.username }}/">
+                    {{ post.author.username }}
+                </a>
+            {% endif %}
+            <span class="post-created-date">
+                • <span title="Created date and time">{{ post.created_date_human }}</span>
+            </span>
+            <span class="post-footer-badges">
+                <span class="ui" style="color: #999999" title="Views count">
+                    <i class="eye icon"></i>{{ post.views }}
+                </span>
+                {% if comments_count %}
+                    <span class="comments-counter">
+                        <i class="comment icon" title="Comments count"></i> {{ comments_count }}
+                    </span>
+                {% endif %}
+            </span>
+        </footer>
+    </div>
+</article>

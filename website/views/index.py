@@ -1,6 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect, render
 
+from posts.models import Post
+from posts.services.editorjs_parser import EditorJSParser
 from students.models import StudentInfo
 
 
@@ -33,7 +36,22 @@ def post_page_redirect(request):
 
 
 def post_page(request, post_id):
-    return render(request, 'posts.html')
+    post = get_object_or_404(
+        Post.objects.select_related('author', 'subject', 'type', 'parent_post'),
+        pk=post_id,
+    )
+    can_view_unpublished = post.author == request.user or request.user.is_staff or request.user.is_superuser
+    if not can_view_unpublished and (post.is_draft or not post.is_approved):
+        return HttpResponseForbidden()
+
+    post.views += 1
+    post.save(update_fields=['views'])
+
+    return render(request, 'posts.html', {
+        'post': post,
+        'post_body_html': EditorJSParser().parse(post.ejs_body),
+        'comments_count': post.get_comment_count(),
+    })
 
 
 def post_edit_page(request, post_id):
@@ -103,4 +121,3 @@ def root_students_page(request):
 def students_page(request, stud_id):
     userinfo = StudentInfo.objects.filter(id=stud_id).first()
     return redirect("profile", username=userinfo.user.username, permanent=True)
-

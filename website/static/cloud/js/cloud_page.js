@@ -1,9 +1,6 @@
 import Masonry from 'https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/+esm';
 import imagesLoaded from 'https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/+esm';
 
-import {Post} from "../../posts/js/post.js";
-
-
 export class CloudPage {
 
     styles_path = '/static/cloud/css/main.css';
@@ -14,6 +11,8 @@ export class CloudPage {
     constructor(container, settings) {
         this.container = container;
         load_styles(this.styles_path);
+        load_styles('/static/posts/css/post.css');
+        load_styles('/static/posts/css/editorjs_blocks.css');
         this.restore_state();
     }
 
@@ -74,11 +73,12 @@ export class CloudPage {
         let btn = document.getElementById('load_more_btn');
         btn.classList.add('loading');
         let container = document.getElementById('posts_container');
-        axios.get(`/posts/search?page=${this.page}`)
+        axios.get(`/posts/search?page=${this.page}&render=html`)
             .then((response) => {
                 let posts = response.data['posts'];
                 for (let post of posts) {
-                    let rendered_post = new Post().render_post(post);
+                    let rendered_post = document.createRange()
+                        .createContextualFragment(post['rendered_html']).firstElementChild;
                     this.append_element(rendered_post, container);
                 }
             })

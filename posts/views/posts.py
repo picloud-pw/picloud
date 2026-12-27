@@ -2,10 +2,12 @@ import json
 
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 from django.http import JsonResponse, HttpResponse
+from django.template.loader import render_to_string
 
 from decorators import auth_required
 from hierarchy.models import Subject
 from posts.models import Post, PostType
+from posts.services.editorjs_parser import EditorJSParser
 from students.models import StudentInfo
 
 
@@ -62,10 +64,22 @@ def search(request):
     except EmptyPage:
         posts_page = paginator.page(paginator.num_pages)
 
+    posts_data = []
+    if request.GET.get('render') == 'html':
+        parser = EditorJSParser()
+        for post in posts_page:
+            post_data = post.as_dict()
+            post_data['rendered_html'] = render_to_string('posts/post_card.html', {
+                'post': post,
+                'post_body_html': parser.parse(post.ejs_body),
+                'comments_count': post_data['comments'],
+            }, request=request)
+            posts_data.append(post_data)
+    else:
+        posts_data = [post.as_dict() for post in posts_page]
+
     return JsonResponse({
-        'posts': [
-            post.as_dict() for post in posts_page
-        ],
+        'posts': posts_data,
         'total_posts': paginator.count,
         'page': int(page),
         'page_size': page_size,

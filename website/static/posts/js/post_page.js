@@ -1,5 +1,3 @@
-import {Post} from "./post.js";
-
 export class PostPage {
 
     comments_styles_path = '/static/posts/css/comments.css'
@@ -9,42 +7,11 @@ export class PostPage {
     constructor(container, settings) {
         this.container = container;
         load_styles(this.comments_styles_path);
-        this.restore_state();
-    }
+        let postPage = this.container.querySelector('[data-post-page]');
+        this.post_id = postPage.dataset.postId;
+        this.display_comments(this.post_id);
 
-    restore_state() {
-        let params = new URLSearchParams(document.location.search);
-
-        let pathname = new URL(window.location.href).pathname;
-        let path_parts = pathname.split('/');
-
-        if (path_parts.length === 4) {
-            this.post_id = path_parts[2]
-            this.init_page(this.post_id);
-        } else {
-            show_alert('warning', 'Somthing wrong with URL');
-        }
-    }
-
-    init_page(post_id) {
-        this.container.innerHTML = `
-            <div class="ui centered stackable padded grid">
-                <div class="ui seven wide computer sixteen wide tablet column">
-                    <div id="post"></div>
-                    <div class="ui segment" id="comments_list" style="margin-top: 10px; min-height: 80px"></div>
-                    <div class="ui segment" id="comments_form">
-                        <div class="ui icon fluid input">
-                          <input type="text" placeholder="Add comment" id="comment_text" >
-                          <i class="paper plane outline icon"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        this.display_post(document.getElementById('post'), post_id);
-        this.display_comments(post_id);
-
-        document.getElementById("comment_text").addEventListener("keyup",  (event) => {
+        postPage.querySelector("#comment_text").addEventListener("keyup",  (event) => {
             if (event.keyCode === 13) {
                 this.add_comment();
             }
@@ -73,21 +40,8 @@ export class PostPage {
             })
     }
 
-    display_post(container, post_id) {
-        container.classList.add('loading');
-        axios.get(`/posts/get?id=${post_id}`)
-            .then((response) => {
-                let post = response.data;
-                document.title = post['title'];
-                container.appendChild(new Post().render_post(post));
-            })
-            .finally(() => {
-                container.classList.remove('loading');
-            })
-    }
-
     display_comments(post_id) {
-        let container = document.getElementById('comments_list');
+        let container = this.container.querySelector('#comments_list');
         container.classList.add('loading');
         axios.get(`/posts/comments/get?post_id=${post_id}`)
             .then((response) => {

@@ -2,14 +2,76 @@
 {% load static %}
 
 {% block title %}
-    Post
+    {{ post.title }}
+{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{% static 'posts/css/post.css' %}">
+    <link rel="stylesheet" href="{% static 'posts/css/editorjs_blocks.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="ui centered stackable padded grid" data-post-page data-post-id="{{ post.id }}">
+        <div class="ui seven wide computer sixteen wide tablet column">
+            <article class="post">
+                <div class="post-container" id="post-{{ post.id }}">
+                    <header>
+                        <h1>
+                            {{ post.title }}
+                            {% if post.parent_post %}<i class="ui archive icon" title="There is parent post"></i>{% endif %}
+                        </h1>
+                        {% if post.type or post.subject %}
+                            <p class="subject">
+                                {% if post.type %}<span class="type">{{ post.type.title }}</span>{% endif %}
+                                {% if post.type and post.subject %}|{% endif %}
+                                {% if post.subject %}
+                                    <a class="subject" href="/subs/{{ post.subject.id }}/" title="{{ post.subject.name }}">
+                                        {{ post.subject.name }}
+                                        <sup>{% if post.subject.semester > 0 %}{{ post.subject.semester }}{% endif %}</sup>
+                                    </a>
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                    </header>
+                    <hr>
+                    <div class="text">{{ post_body_html|safe }}</div>
+                    <hr>
+                    <footer>
+                        {% if post.author %}
+                            <a class="post-author" title="Author" href="/profile/{{ post.author.username }}/">
+                                {{ post.author.username }}
+                            </a>
+                        {% endif %}
+                        <span class="post-created-date">
+                            • <span title="Created date and time">{{ post.created_date_human }}</span>
+                        </span>
+                        <span class="post-footer-badges">
+                            <span class="ui" style="color: #999999" title="Views count">
+                                <i class="eye icon"></i>{{ post.views }}
+                            </span>
+                            {% if comments_count %}
+                                <span class="comments-counter">
+                                    <i class="comment icon" title="Comments count"></i> {{ comments_count }}
+                                </span>
+                            {% endif %}
+                        </span>
+                    </footer>
+                </div>
+            </article>
+            <div class="ui segment" id="comments_list" style="margin-top: 10px; min-height: 80px"></div>
+            <div class="ui segment" id="comments_form">
+                <div class="ui icon fluid input">
+                    <input type="text" placeholder="Add comment" id="comment_text">
+                    <i class="paper plane outline icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block js %}
-
     <script type="module">
         import {PostPage} from "../../static/posts/js/post_page.js";
-        let app = new PostPage(document.getElementById('app'));
+        new PostPage(document.getElementById('app'));
     </script>
-
 {% endblock %}
