@@ -19,8 +19,8 @@ from picloud.settings import MEDIA_URL, MEDIA_ROOT
 class UserFile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE)
-    storage_path = models.CharField(max_length=1024, unique=True, null=False, blank=False)
-    filename = models.CharField(max_length=255)
+    storage_path = models.CharField(max_length=2048, unique=True, null=False, blank=False)
+    filename = models.CharField(max_length=1024)
     size = models.BigIntegerField()
     content_type = models.CharField(max_length=128)
 
