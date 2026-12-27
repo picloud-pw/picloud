@@ -1,5 +1,3 @@
-import os
-
 import bleach
 import markdown
 from django.contrib.auth.models import User
@@ -98,9 +96,6 @@ class Post(models.Model):
     title = models.CharField(max_length=256, null=False)
     ejs_body = models.JSONField(null=True, blank=True)
     text = models.TextField(null=True, blank=True)
-    image = models.ImageField(upload_to='resources/posts/%Y/%m/%d/', null=True, blank=True)
-    link = models.URLField(max_length=512, null=True, blank=True)
-    file = models.FileField(upload_to='resources/posts/%Y/%m/%d/', null=True, blank=True)
 
     ALLOWED_HTML_TAGS = allowed_html_tags = set(bleach.ALLOWED_TAGS) | {
         'h1', 'h2', 'h3', 'h4', 'p', 'a', 'li', 'ul', 'ol', 'pre', 'code', 'hr', 'br', 'strong',
@@ -162,40 +157,6 @@ class Post(models.Model):
         return date.strftime("%d %b %Y %H:%M")
 
 
-    def get_image_url(self):
-        if self.image and hasattr(self.image, 'url'):
-            return self.image.url
-        else:
-            return ""
-
-    def get_image_width(self):
-        if not self.image:
-            return None
-        try:
-            return self.image.width
-        except IOError or FileNotFoundError:
-            return None
-
-    def get_image_height(self):
-        if not self.image:
-            return None
-        try:
-            return self.image.height
-        except IOError or FileNotFoundError:
-            return None
-
-    def get_file_url(self):
-        if self.file and hasattr(self.file, 'url'):
-            return self.file.url
-        else:
-            return ""
-
-    def file_extension(self):
-        if self.file:
-            return os.path.splitext(self.file.name)[1][1:].upper()
-        else:
-            return None
-
     def as_dict(self):
         student_info = StudentInfo.objects.get(user=self.author)
         return {
@@ -214,17 +175,6 @@ class Post(models.Model):
             "type": self.type.as_dict() if self.type is not None else None,
             "views": self.views,
             "comments": self.get_comment_count(),
-
-            "file": {
-                "url": self.get_file_url(),
-                "extension": self.file_extension(),
-            } if self.file is not None else None,
-            "image": {
-                "url": self.get_image_url(),
-                "width": self.get_image_width(),
-                "height": self.get_image_height(),
-            } if self.image is not None else None,
-            "link": self.link if self.link is not None else None,
         }
 
 

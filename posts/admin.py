@@ -10,7 +10,7 @@ class UserFileAdmin(admin.ModelAdmin):
 
 
 class PostsAdmin(admin.ModelAdmin):
-    list_display = ('title', 'created_date', 'link')
+    list_display = ('title', 'created_date')
     search_fields = ['title', 'id']
     ordering = ['-created_date']
 
