@@ -1,6 +1,6 @@
 services:
   picloud-postgres:
-    image: postgres:15.2
+    image: postgres:16
     container_name: picloud-postgres
     ports:
       - "5432:5432"
