@@ -22,7 +22,6 @@ services:
     volumes:
       - /home/zavodov/picloud/static:/app/data/static
       - /home/zavodov/picloud/media:/app/data/media
-      - shared_volume:/app/jobs
     networks:
       - traefik
     labels:
@@ -31,20 +30,9 @@ services:
       - "traefik.http.routers.picloud.tls=true"
       - "traefik.http.routers.picloud.entrypoints=websecure"
       - "traefik.http.routers.picloud.tls.certresolver=leresolver"
-
-  cronjobs:
-    image: mcuadros/ofelia:latest
-    entrypoint: sh -c "apk add --update bash curl && /usr/bin/ofelia daemon --docker"
-    environment:
-      - DUMP_SCRIPT_FILENAME=$DUMP_SCRIPT_FILENAME
-      - DUMP_SCRIPT_YANDEX_DRIVE_TOKEN=$DUMP_SCRIPT_YANDEX_DRIVE_TOKEN
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /home/zavodov/picloud:/app/data
-      - shared_volume:/app/jobs
-    labels:
-      ofelia.job-local.dump-job.schedule: "0 0 5 * * 1" # 05:00:00 AM every monday
-      ofelia.job-local.dump-job.command: "bash /app/jobs/yandex_drive_dump.sh"
+      - "ofelia.enabled=true"
+      - "ofelia.job-exec.dump-job.schedule=0 0 5 * * 1"
+      - "ofelia.job-exec.dump-job.command=python /app/jobs/gcp_backup.py"
 
   nginx:
     image: nginx:1.15-alpine
@@ -62,8 +50,13 @@ services:
       - "traefik.http.routers.picloud-nginx.rule=Host(`picloud.pw`) && (PathPrefix(`/media`) || PathPrefix(`/static`))"
       - "traefik.http.routers.picloud-nginx.tls.certresolver=leresolver"
 
-volumes:
-  shared_volume:
+  cronjobs:
+    image: mcuadros/ofelia:latest
+    entrypoint: ["/usr/bin/ofelia", "daemon", "--docker"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - picloud
 
 networks:
   traefik:
