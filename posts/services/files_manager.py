@@ -109,7 +109,7 @@ class FilesManager:
                 return {'success': 0, 'message': f'Maximum file size exceeded - {self.FILE_MAX_SIZE} bytes.'}
 
             used_storage, total_storage = user_info.storage_info()
-            if the_file.size > (total_storage - used_storage):
+            if the_file.size > (total_storage - used_storage) and not user_info.user.is_superuser:
                 return {'success': 0, 'message': f'Maximum Storage size exceeded - {total_storage} bytes.'}
 
             filename, extension = os.path.splitext(the_file.name)

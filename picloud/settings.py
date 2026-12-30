@@ -91,7 +91,6 @@ TEMPLATES = [
 MIDDLEWARE = [
     'django.middleware.gzip.GZipMiddleware',
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -176,10 +175,41 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/2.0/howto/static-files/
 
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(os.environ.get("STATIC_ROOT"))
+STATIC_ROOT = os.environ.get("STATIC_ROOT", BASE_DIR / "data/static")
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(os.environ.get("MEDIA_ROOT"))
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT", BASE_DIR / "data/media")
+
+GCP_MEDIA_BUCKET = os.environ.get("GCP_MEDIA_BUCKET")
+if GCP_MEDIA_BUCKET:
+    media_storage_options = {
+        "bucket_name": GCP_MEDIA_BUCKET,
+        "querystring_auth": False,
+        "custom_endpoint": MEDIA_URL.rstrip("/"),
+    }
+    service_account_json = os.environ.get("GCP_SERVICE_ACCOUNT_JSON")
+    if service_account_json:
+        from google.oauth2 import service_account
+
+        try:
+            credentials_info = json.loads(service_account_json)
+            media_storage_options["credentials"] = service_account.Credentials.from_service_account_info(
+                credentials_info
+            )
+        except (JSONDecodeError, ValueError) as exc:
+            raise ImproperlyConfigured("GCP_SERVICE_ACCOUNT_JSON must contain valid service account JSON") from exc
+
+    media_storage = {
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
+        "OPTIONS": media_storage_options,
+    }
+else:
+    media_storage = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+
+STORAGES = {
+    "default": media_storage,
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 WSGI_APPLICATION = 'picloud.wsgi.application'
 

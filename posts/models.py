@@ -1,6 +1,9 @@
+from urllib.parse import unquote, urlsplit
+
 import bleach
 import markdown
 from django.contrib.auth.models import User
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.core.files.storage import default_storage
@@ -10,8 +13,6 @@ from django.dispatch import receiver
 
 from hierarchy.models import Subject
 from students.models import StudentInfo
-
-from picloud.settings import MEDIA_URL, MEDIA_ROOT
 
 
 class UserFile(models.Model):
@@ -46,20 +47,20 @@ class UserFile(models.Model):
 
 @receiver(post_delete, sender=UserFile)
 def delete_file_from_storage_on_userfile_delete(sender, instance: UserFile, **kwargs):
-    file_storage_path = instance.storage_path
-    if not file_storage_path:
+    media_url = urlsplit(settings.MEDIA_URL).path
+    stored_url_path = urlsplit(instance.storage_path).path
+    if not stored_url_path.startswith(media_url):
         return
 
-    media_url = (MEDIA_URL or '/').rstrip('/')
-    norm_path = file_storage_path[len(media_url):] if file_storage_path.startswith(media_url) else file_storage_path
-    abs_path = (MEDIA_ROOT or '/').rstrip('/') + norm_path
+    storage_name = unquote(stored_url_path[len(media_url):])
+    if not storage_name:
+        return
 
     def _delete():
         try:
-            if default_storage.exists(abs_path):
-                default_storage.delete(abs_path)
+            default_storage.delete(storage_name)
         except Exception as e:
-            print(f'DELETE FILE EXCEPTION - {file_storage_path} -> {abs_path}. ({e})')
+            print(f'DELETE FILE EXCEPTION - {instance.storage_path} -> {storage_name}. ({e})')
 
     # delete the file from storage only after the success transaction in db
     transaction.on_commit(_delete)
