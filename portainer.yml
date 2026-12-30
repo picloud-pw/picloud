@@ -40,7 +40,7 @@ services:
     expose:
       - 8000
     environment:
-      - GCP_MEDIA_BUCKET=$GCP_MEDIA_BUCKET$
+      - GCP_MEDIA_BUCKET=${GCP_MEDIA_BUCKET:?Set GCP_MEDIA_BUCKET}
       - NGINX_ENVSUBST_FILTER=^GCP_MEDIA_BUCKET$
     networks:
       - traefik
