@@ -21,6 +21,7 @@ services:
       - stack.env
     volumes:
       - picloud-static:/app/data/static
+      - picloud-nginx-shared:/app/deploy/nginx:ro
     networks:
       - traefik
     labels:
@@ -47,25 +48,15 @@ services:
     depends_on:
       picloud:
         condition: service_started
-      nginx-config:
-        condition: service_completed_successfully
     volumes:
       - picloud-static:/app/data/static:ro
-      - picloud-nginx-config:/etc/nginx/templates:ro
+      - picloud-nginx-shared:/etc/nginx/templates:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.picloud-nginx.entrypoints=websecure"
       - "traefik.http.routers.picloud-nginx.rule=Host(`picloud.pw`) && (PathPrefix(`/media`) || PathPrefix(`/static`))"
       - "traefik.http.routers.picloud-nginx.tls.certresolver=leresolver"
       - "traefik.http.services.picloud-nginx.loadbalancer.server.port=8000"
-
-  nginx-config:
-    image: registry.gitlab.com/zavodov/picloud
-    entrypoint: ["/bin/sh", "-c"]
-    command: ["cp /app/deploy/nginx.conf /nginx-templates/default.conf.template"]
-    restart: "no"
-    volumes:
-      - picloud-nginx-config:/nginx-templates
 
   cronjobs:
     image: mcuadros/ofelia:latest
@@ -77,7 +68,7 @@ services:
 
 volumes:
   picloud-static:
-  picloud-nginx-config:
+  picloud-nginx-shared:
 
 networks:
   traefik:
