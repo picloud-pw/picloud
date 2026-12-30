@@ -4,8 +4,6 @@ LABEL authors="andrey.zavodov"
 ADD . /app/
 WORKDIR /app
 
-ENV STATIC_ROOT=/app/data/static
-ENV MEDIA_ROOT=/app/data/media
 ENV DJANGO_SETTINGS_MODULE=picloud.settings
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
