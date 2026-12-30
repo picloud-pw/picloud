@@ -37,8 +37,6 @@ services:
     image: nginx:stable-alpine
     restart: always
     container_name: picloud-nginx
-    expose:
-      - 8000
     environment:
       - GCP_MEDIA_BUCKET=${GCP_MEDIA_BUCKET:?Set GCP_MEDIA_BUCKET}
       - NGINX_ENVSUBST_FILTER=^GCP_MEDIA_BUCKET$
@@ -46,14 +44,14 @@ services:
     networks:
       - traefik
     volumes:
-      - /home/zavodov/picloud/deploy/nginx.conf:/etc/nginx/templates/nginx.conf.template:ro
-      - /home/zavodov/picloud/static:/app/data/static:ro
+      - /home/zavodov/picloud/nginx.conf:/etc/nginx/nginx.conf
+      - /home/zavodov/picloud/static:/app/data/static
+      - /home/zavodov/picloud/media:/app/data/media
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.picloud-nginx.entrypoints=websecure"
       - "traefik.http.routers.picloud-nginx.rule=Host(`picloud.pw`) && (PathPrefix(`/media`) || PathPrefix(`/static`))"
       - "traefik.http.routers.picloud-nginx.tls.certresolver=leresolver"
-      - "traefik.http.services.picloud-nginx.loadbalancer.server.port=8000"
 
   cronjobs:
     image: mcuadros/ofelia:latest
