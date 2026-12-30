@@ -32,7 +32,7 @@ services:
       - "traefik.http.routers.picloud.tls.certresolver=leresolver"
       - "ofelia.enabled=true"
       - "ofelia.job-exec.dump-job.schedule=0 0 5 * * 1"
-      - "ofelia.job-exec.dump-job.command=python /app/jobs/gcp_backup.py"
+      - "ofelia.job-exec.dump-job.command=python /app/deploy/gcp_backup.py"
 
   nginx:
     image: nginx:stable-alpine
