@@ -18,7 +18,7 @@ services:
     expose:
       - 8000
     env_file:
-      - stack.env
+      - ../stack.env
     volumes:
       - picloud-static:/app/data/static
       - picloud-nginx-shared:/app/deploy/nginx:ro
